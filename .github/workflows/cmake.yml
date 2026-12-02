@@ -17,8 +17,7 @@ jobs:
     strategy:
       matrix:
         platform:
-        - { name: Windows (mingw32),    os: windows-latest, shell: 'msys2 {0}', msystem: mingw32,    msys-env: mingw-w64-i686 }
-        - { name: Windows (mingw64),    os: windows-latest, shell: 'msys2 {0}', msystem: mingw64,    msys-env: mingw-w64-x86_64 }
+        - { name: Windows (ucrt64),     os: windows-latest, shell: 'msys2 {0}', msystem: ucrt64,     msys-env: mingw-w64-ucrt-x86_64 }
         - { name: Windows (clangarm64), os: windows-11-arm, shell: 'msys2 {0}', msystem: clangarm64, msys-env: mingw-w64-clang-aarch64 }
         - { name: Linux,                os: ubuntu-latest,  shell: sh }
         - { name: macOS,                os: macos-latest,   shell: sh }
