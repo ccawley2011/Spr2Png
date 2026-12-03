@@ -57,14 +57,16 @@ shutdown (void)
 
 
 #ifdef USE_PNG_MODULE
-static char *
-modver (const char *mod)
+static const char *
+modver (const char *mod, size_t *len)
 {
-  char *hlp, *module;
-  int i = 0;
-  if (_swix (OS_Module, _INR (0, 1) | _OUT (3), 18, mod, &module))
+  const char *module;
+  size_t i = 0;
+  if (_swix (OS_Module, _INR (0, 1) | _OUT (3), 18, mod, &module)) {
+    *len = 10;
     return "not loaded";
-  module += ((int *) module)[5];
+  }
+  module += ((const uint32_t *) module)[5];
   do
   {
     char c = *module++;
@@ -82,25 +84,22 @@ modver (const char *mod)
     if (c == 0 || c == 9 || c == 32)
       break;
   }
-  hlp = malloc (i);
-  if (!hlp)
-    return "n/a";
-  memcpy (hlp, module - i, i);
-  hlp[i - 1] = 0;
-  return hlp;
+  *len = i - 1;
+  return module - i;
 }
 
 
 static noreturn void
 version (void)
 {
-  char *pv = modver ("PNG"), *zv = modver ("ZLib");
+  size_t pl, zl;
+  const char *pv = modver ("PNG", &pl), *zv = modver ("ZLib", &zl);
   printf ("%s %s " COPYRIGHT " Darren Salt\n"
-          "Uses libpng %s (module %s) and zlib %s (module %s).\n"
+          "Uses libpng %s (module %.*s) and zlib %s (module %.*s).\n"
           "For copyright information, see the spr2png help file.\n",
           program_name, program_version,
-          pv[0] == 'n' ? "x.x.x" : png_libpng_ver, pv,
-          zv[0] == 'n' ? "x.x.x" : zlibVersion (), zv);
+          pv[0] == 'n' ? "x.x.x" : png_libpng_ver, pl, pv,
+          zv[0] == 'n' ? "x.x.x" : zlibVersion (), zl, zv);
   exit (0);
 }
 

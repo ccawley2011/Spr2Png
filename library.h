@@ -41,7 +41,6 @@ extern const char *caller_name;
 extern const char *caller_sprite;
 
 noreturn void fail (int ret, const char *msg, ...);
-const char *argdup (const char *); /*option*/
 
 int readtype (const char *name);
 void settype (const char *name, int type);

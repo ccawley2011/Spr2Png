@@ -186,17 +186,11 @@ void *(spr_malloc) (size_t l)
 }
 
 
-const char *
-argdup (const char *arg)
+static size_t
+arglen (const char *arg)
 {
   char *q = strchr (arg, '=');
-  size_t l = q ? (size_t)(q - arg) : strlen (arg);
-  q = malloc (l + 1);
-  if (!q)
-    return NULL;
-  memcpy (q, arg, l);
-  q[l] = 0;
-  return q;
+  return q ? (size_t)(q - arg) : strlen (arg);
 }
 
 
@@ -252,7 +246,7 @@ argmatch (const optslist *args, const char *arg, const char **param)
         continue;
       i = a - arg;
       if (i && i == bestlen)
-        fail (fail_BAD_ARGUMENT, "ambiguous option --%s", argdup (arg));
+        fail (fail_BAD_ARGUMENT, "ambiguous option --%.*s", arglen (arg), arg);
       if (i > bestlen)
         {
           best = opt;
@@ -260,7 +254,7 @@ argmatch (const optslist *args, const char *arg, const char **param)
         }
     }
   if (!best)
-    fail (fail_BAD_ARGUMENT, "unknown option --%s", argdup (arg));
+    fail (fail_BAD_ARGUMENT, "unknown option --%.*s", arglen (arg), arg);
   if (param)
     *param = 0;
   a = arg + bestlen;
